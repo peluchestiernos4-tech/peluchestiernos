@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peluches Tiernos - Tienda Online</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background-color: #fff9fb;
+            color: #333;
+            padding-top: 80px;
+        }
+
+        /* Header fijo */
+        header {
+            background: linear-gradient(135deg, #ffb6c1, #ff69b4);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 2.5em;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        /* Nav fijo */
+        nav {
+            background-color: #ff91a4;
+            padding: 15px;
+            position: fixed;
+            top: 120px;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1em;
+            transition: color 0.3s;
+            padding: 10px 20px;
+            border-radius: 20px;
+        }
+
+        nav a:hover {
+            color: #ffeef2;
+            background-color: rgba(255,255,255,0.2);
+        }
+
+        /* Carrito de compras */
+        .cart-icon {
+            position: fixed;
+            top: 20px;
+            right: 30px;
+            background: white;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 1001;
+            transition: transform 0.3s;
+        }
+
+        .cart-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .cart-icon span {
+            font-size: 1.8em;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff4444;
+            color: white;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        /* Panel del carrito */
+        .cart-panel {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100vh;
+            background: white;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+            transition: right 0.3s ease;
+            z-index: 1002;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .cart-panel.open {
+            right: 0;
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ffb6c1;
+        }
+
+        .close-cart {
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #ff69b4;
+        }
+
+        .cart-items {
+            margin-bottom: 20px;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 10px;
+        }
+
+        .cart-item-image {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-right: 15px;
+        }
+
+        .cart-item-details {
+            flex-grow: 1;
+        }
+
+        .cart-item-title {
+            font-weight: bold;
+            color: #ff69b4;
+        }
+
+        .cart-item-price {
+            color: #666;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        .quantity-btn {
+            background: #ffb6c1;
+            border: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .remove-item {
+            background: #ff4444;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .cart-total {
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #ff69b4;
+            margin: 20px 0;
+        }
+
+        .checkout-btn {
+            background: #ff69b4;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.3s;
+        }
+
+        .checkout-btn:hover {
+            background: #ff1493;
+        }
+
+        /* Overlay para el carrito */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1001;
+            display: none;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        /* Secciones */
+        .section {
+            padding: 80px 20px;
+            min-height: 100vh;
+        }
+
+        /* Hero / Inicio */
+        #inicio {
+            background: linear-gradient(rgba(255,182,193,0.9), rgba(255,105,180,0.9)), 
+                        url('https://source.unsplash.com/featured/?plush,soft');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+        }
+
+        .hero-content h2 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .btn {
+            background-color: #ff69b4;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            background-color: #ff1493;
+        }
+
+        /* Productos */
+        #productos {
+            background-color: #fff9fb;
+        }
+
+        .section-title {
+            text-align: center;
+            color: #ff69b4;
+            font-size: 2.5em;
+            margin-bottom: 40px;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .product-title {
+            color: #ff69b4;
+            font-size: 1.4em;
+            margin-bottom: 10px;
+        }
+
+        .product-price {
+            color: #333;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .original-price {
+            text-decoration: line-through;
+            color: #999;
+            font-size: 1em;
+            margin-right: 10px;
+        }
+
+        .discount {
+            background: #ff4444;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.9em;
+            margin-left: 10px;
+        }
+
+        .add-to-cart {
+            background-color: #ffb6c1;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .add-to-cart:hover {
+            background-color: #ff69b4;
+        }
+
+        /* Ofertas */
+        #ofertas {
+            background: linear-gradient(135deg, #fff0f5, #ffe4ec);
+        }
+
+        .offer-banner {
+            background: linear-gradient(135deg, #ff4444, #ff69b4);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 15px;
+            margin-bottom: 40px;
+        }
+
+        .offer-banner h3 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .timer {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        /* Características */
+        .features {
+            background-color: #fff0f5;
+            padding: 50px 20px;
+            text-align: center;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature {
+            padding: 20px;
+        }
+
+        .feature-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        /* Contacto */
+        #contacto {
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            color: white;
+            text-align: center;
+        }
+
+        .contact-info {
+            margin-bottom: 30px;
+        }
+
+        .contact-info p {
+            margin: 10px 0;
+            font-size: 1.2em;
+        }
+
+        .newsletter input {
+            padding: 10px;
+            border: none;
+            border-radius: 20px;
+            margin-right: 10px;
+            width: 250px;
+        }
+
+        @media (max-width: 768px) {
+            nav ul {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .hero-content h2 {
+                font-size: 2em;
+            }
+            
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .cart-panel {
+                width: 100%;
+                right: -100%;
+            }
+            
+            body {
+                padding-top: 140px;
+            }
+            
+            nav {
+                top: 100px;
+            }
+            
+            .section {
+                padding: 60px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header fijo -->
+    <header>
+        <div class="logo">🧸 Peluches Tiernos</div>
+        <p>Los peluches más suaves y adorables para todos</p>
+    </header>
+
+    <!-- Menú fijo -->
+    <nav>
+        <ul>
+            <li><a href="#inicio">Inicio</a></li>
+            <li><a href="#productos">Productos</a></li>
+            <li><a href="#ofertas">Ofertas Especiales</a></li>
+            <li><a href="#contacto">Contacto</a></li>
+        </ul>
+    </nav>
+
+    <!-- Icono del carrito -->
+    <div class="cart-icon" id="cartIcon">
+        <span>🛒</span>
+        <div class="cart-count">0</div>
+    </div>
+
+    <!-- Panel del carrito -->
+    <div class="cart-panel" id="cartPanel">
+        <div class="cart-header">
+            <h2>Tu Carrito de Compras</h2>
+            <button class="close-cart" id="closeCart">✕</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <!-- Los productos del carrito se agregarán aquí dinámicamente -->
+        </div>
+        <div class="cart-total" id="cartTotal">
+            Total: $0.00
+        </div>
+        <button class="checkout-btn" id="checkoutBtn">Finalizar Compra</button>
+    </div>
+
+    <!-- Overlay para el carrito -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Sección INICIO -->
+    <section id="inicio" class="section">
+        <div class="hero-content">
+            <h2>¡Peluches que abrazan el corazón! 💖</h2>
+            <p style="font-size: 1.3em; margin-bottom: 30px;">Descubre la colección más tierna de peluches suaves y adorables</p>
+            <div>
+                <button class="btn" onclick="scrollToSection('productos')">Ver Productos</button>
+                <button class="btn" onclick="scrollToSection('ofertas')">Ver Ofertas</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección PRODUCTOS -->
+    <section id="productos" class="section">
+        <div class="container">
+            <h2 class="section-title">Nuestra Colección de Peluches</h2>
+            <div class="product-grid">
+                <!-- Producto 1 -->
+                <div class="product-card">
+                    <img src="https://http2.mlstatic.com/D_NQ_NP_980002-MCO44248621489_122020-O.webp" class="product-image">
+                    <h3 class="product-title">Osito Clásico</h3>
+                    <p class="product-price">$24.99</p>
+                    <button class="add-to-cart" data-id="1" data-name="Osito Clásico" data-price="24.99" data-image="https://http2.mlstatic.com/D_NQ_NP_980002-MCO44248621489_122020-O.webp">Añadir al Carrito</button>
+                </div>
+
+                <!-- Producto 2 -->
+                <div class="product-card">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcToD2UYhREcrk5YjXHRP4VW5Xk9sB61-M0tGg&s" alt="Conejito de Peluche" class="product-image">
+                    <h3 class="product-title">Conejito Suave</h3>
+                    <p class="product-price">$19.99</p>
+                    <button class="add-to-cart" data-id="2" data-name="Conejito Suave" data-price="19.99" data-image="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcToD2UYhREcrk5YjXHRP4VW5Xk9sB61-M0tGg&s">Añadir al Carrito</button>
+                </div>
+
+                <!-- Producto 3 -->
+                <div class="product-card">
+                    <img src="https://elementojade.pe/wp-content/uploads/2023/03/peluche-oso-panda-gigante-01.jpg" alt="Panda de Peluche" class="product-image">
+                    <h3 class="product-title">Panda Gigante</h3>
+                    <p class="product-price">$29.99</p>
+                    <button class="add-to-cart" data-id="3" data-name="Panda Gigante" data-price="29.99" data-image="https://elementojade.pe/wp-content/uploads/2023/03/peluche-oso-panda-gigante-01.jpg">Añadir al Carrito</button>
+                </div>
+
+                <!-- Producto 4 -->
+                <div class="product-card">
+                    <img src="https://exitocol.vteximg.com.br/arquivos/ids/25838818/unicornio-peluche-color-blanco-lazada.jpg?v=638699658771100000" alt="Unicornio de Peluche" class="product-image">
+                    <h3 class="product-title">Unicornio Mágico</h3>
+                    <p class="product-price">$27.99</p>
+                    <button class="add-to-cart" data-id="4" data-name="Unicornio Mágico" data-price="27.99" data-image="https://exitocol.vteximg.com.br/arquivos/ids/25838818/unicornio-peluche-color-blanco-lazada.jpg?v=638699658771100000">Añadir al Carrito</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección OFERTAS -->
+    <section id="ofertas" class="section">
+        <div class="container">
+            <h2 class="section-title">🔥 Ofertas Especiales</h2>
+            
+            <div class="offer-banner">
+                <h3>🎉 ¡Gran Liquidación! 🎉</h3>
+                <p>Hasta 50% de descuento en peluches seleccionados</p>
+                <div class="timer">⏰ Oferta termina en: <span id="countdown">24:00:00</span></div>
+            </div>
+
+            <div class="product-grid">
+                <!-- Oferta 1 -->
+                <div class="product-card">
+                    <img src="https://http2.mlstatic.com/D_NQ_NP_735146-MLU74379706743_022024-O.webp" alt="Perrito de Peluche" class="product-image">
+                    <h3 class="product-title">Perrito Juguetón</h3>
+                    <p class="product-price">
+                        <span class="original-price">$34.99</span>
+                        $17.49
+                        <span class="discount">50% OFF</span>
+                    </p>
+                    <button class="add-to-cart" data-id="5" data-name="Perrito Juguetón" data-price="17.49" data-image="https://http2.mlstatic.com/D_NQ_NP_735146-MLU74379706743_022024-O.webp">Añadir al Carrito</button>
+                </div>
+
+                <!-- Oferta 2 -->
+                <div class="product-card">
+                    <img src="https://http2.mlstatic.com/D_NQ_NP_816473-MLU78193697011_082024-O.webp" alt="Gatito de Peluche" class="product-image">
+                    <h3 class="product-title">Gatito Ronroneador</h3>
+                    <p class="product-price">
+                        <span class="original-price">$27.99</span>
+                        $19.59
+                        <span class="discount">30% OFF</span>
+                    </p>
+                    <button class="add-to-cart" data-id="6" data-name="Gatito Ronroneador" data-price="19.59" data-image="https://http2.mlstatic.com/D_NQ_NP_816473-MLU78193697011_082024-O.webp">Añadir al Carrito</button>
+                </div>
+
+                <!-- Oferta 3 -->
+                <div class="product-card">
+                    <img src="https://http2.mlstatic.com/D_NQ_NP_724810-MLU72785813206_112023-O.webp" class="product-image">
+                    <h3 class="product-title">Elefante Amigable</h3>
+                    <p class="product-price">
+                        <span class="original-price">$32.99</span>
+                        $23.09
+                        <span class="discount">30% OFF</span>
+                    </p>
+                    <button class="add-to-cart" data-id="7" data-name="Elefante Amigable" data-price="23.09" data-image="https://http2.mlstatic.com/D_NQ_NP_724810-MLU72785813206_112023-O.webp">Añadir al Carrito</button>
+                </div>
+
+                <!-- Oferta 4 -->
+                <div class="product-card">
+                    <img src="https://m.media-amazon.com/images/I/61-u0SCVyPL._AC_UF894,1000_QL80_.jpg" class="product-image">
+                    <h3 class="product-title">Monito Travieso</h3>
+                    <p class="product-price">
+                        <span class="original-price">$29.99</span>
+                        $14.99
+                        <span class="discount">50% OFF</span>
+                    </p>
+                    <button class="add-to-cart" data-id="8" data-name="Monito Travieso" data-price="14.99" data-image="https://m.media-amazon.com/images/I/61-u0SCVyPL._AC_UF894,1000_QL80_.jpg">Añadir al Carrito</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección CONTACTO -->
+    <section id="contacto" class="section">
+        <div class="container">
+            <h2 class="section-title" style="color: white;">📞 Contáctanos</h2>
+            
+            <div class="contact-info">
+                <p>📧 info@peluchestiernos.com</p>
+                <p>📞 1-800-PELUCHES</p>
+                <p>📍 Calle Peluche 123, Ciudad Tierna</p>
+                <p>🕒 Horario: Lunes a Viernes 9:00 - 18:00</p>
+            </div>
+
+            <div class="newsletter">
+                <h3>¡Suscríbete para ofertas exclusivas!</h3>
+                <input type="email" placeholder="Tu email..." id="newsletterEmail">
+                <button class="btn" onclick="subscribeNewsletter()">Suscribirse</button>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <p>© 2024 Peluches Tiernos - Todos los derechos reservados</p>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Carrito de compras
+        let cart = [];
+        const cartIcon = document.getElementById('cartIcon');
+        const cartPanel = document.getElementById('cartPanel');
+        const closeCart = document.getElementById('closeCart');
+        const cartItems = document.getElementById('cartItems');
+        const cartTotal = document.getElementById('cartTotal');
+        const overlay = document.getElementById('overlay');
+        const checkoutBtn = document.getElementById('checkoutBtn');
+
+        // Abrir carrito
+        cartIcon.addEventListener('click', () => {
+            cartPanel.classList.add('open');
+            overlay.classList.add('active');
+        });
+
+        // Cerrar carrito
+        closeCart.addEventListener('click', () => {
+            cartPanel.classList.remove('open');
+            overlay.classList.remove('active');
+        });
+
+        // Cerrar carrito con overlay
+        overlay.addEventListener('click', () => {
+            cartPanel.classList.remove('open');
+            overlay.classList.remove('active');
+        });
+
+        // Añadir productos al carrito
+        document.querySelectorAll('.add-to-cart').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const product = {
+                    id: e.target.dataset.id,
+                    name: e.target.dataset.name,
+                    price: parseFloat(e.target.dataset.price),
+                    image: e.target.dataset.image,
+                    quantity: 1
+                };
+
+                // Verificar si el producto ya está en el carrito
+                const existingItem = cart.find(item => item.id === product.id);
+                if (existingItem) {
+                    existingItem.quantity++;
+                } else {
+                    cart.push(product);
+                }
+
+                updateCart();
+                
+                // Mostrar mensaje de confirmación
+                alert(`¡${product.name} añadido al carrito! 🛒`);
+            });
+        });
+
+        // Actualizar carrito
+        function updateCart() {
+            // Actualizar contador
+            const cartCount = document.querySelector('.cart-count');
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartCount.textContent = totalItems;
+
+            // Actualizar items del carrito
+            cartItems.innerHTML = '';
+            let total = 0;
+
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+
+                const cartItemElement = document.createElement('div');
+                cartItemElement.className = 'cart-item';
+                cartItemElement.innerHTML = `
+                    <img src="${item.image}" alt="${item.name}" class="cart-item-image">
+                    <div class="cart-item-details">
+                        <div class="cart-item-title">${item.name}</div>
+                        <div class="cart-item-price">$${item.price.toFixed(2)}</div>
+                        <div class="quantity-controls">
+                            <button class="quantity-btn minus" data-id="${item.id}">-</button>
+                            <span>${item.quantity}</span>
+                            <button class="quantity-btn plus" data-id="${item.id}">+</button>
+                        </div>
+                    </div>
+                    <button class="remove-item" data-id="${item.id}">🗑️</button>
+                `;
+                cartItems.appendChild(cartItemElement);
+            });
+
+            // Actualizar total
+            cartTotal.textContent = `Total: $${total.toFixed(2)}`;
+
+            // Agregar event listeners a los botones de cantidad y eliminar
+            document.querySelectorAll('.quantity-btn.minus').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.target.dataset.id;
+                    const item = cart.find(item => item.id === id);
+                    if (item.quantity > 1) {
+                        item.quantity--;
+                    } else {
+                        cart = cart.filter(item => item.id !== id);
+                    }
+                    updateCart();
+                });
+            });
+
+            document.querySelectorAll('.quantity-btn.plus').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.target.dataset.id;
+                    const item = cart.find(item => item.id === id);
+                    item.quantity++;
+                    updateCart();
+                });
+            });
+
+            document.querySelectorAll('.remove-item').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.target.dataset.id;
+                    cart = cart.filter(item => item.id !== id);
+                    updateCart();
+                });
+            });
+        }
+
+        // Finalizar compra
+        checkoutBtn.addEventListener('click', () => {
+            if (cart.length === 0) {
+                alert('Tu carrito está vacío 😢');
+                return;
+            }
+            
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            alert(`¡Gracias por tu compra! 🎉\nTotal: $${total.toFixed(2)}\nPronto te contactaremos para finalizar tu pedido.`);
+            cart = [];
+            updateCart();
+            cartPanel.classList.remove('open');
+            overlay.classList.remove('active');
+        });
+
+        // Contador regresivo para ofertas
+        function startCountdown() {
+            let time = 24 * 60 * 60; // 24 horas en segundos
+            
+            function updateCountdown() {
+                const hours = Math.floor(time / 3600);
+                const minutes = Math.floor((time % 3600) / 60);
+                const seconds = time % 60;
+                
+                document.getElementById('countdown').textContent = 
+                    `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                time--;
+                
+                if (time < 0) {
+                    clearInterval(countdownInterval);
+                }
+            }
+            
+            updateCountdown();
+            const countdownInterval = setInterval(updateCountdown, 1000);
+        }
+
+        // Navegación suave entre secciones
+        function scrollToSection(sectionId) {
+            document.getElementById(sectionId).scrollIntoView({
+                behavior: 'smooth'
+            });
+        }
+
+        // Suscripción al newsletter
+        function subscribeNewsletter() {
+            const email = document.getElementById('newsletterEmail').value;
+            if (email) {
+                alert(`¡Gracias por suscribirte con ${email}! 💖\nTe enviaremos nuestras mejores ofertas.`);
+                document.getElementById('newsletterEmail').value = '';
+            } else {
+                alert('Por favor, ingresa tu email.');
+            }
+        }
+
+        // Iniciar contador cuando la página cargue
+        document.addEventListener('DOMContentLoaded', startCountdown);
+    </script>
+</body>
+</html>
